@@ -1,0 +1,5 @@
+{"group_id": 1, "seed": 10056, "n": 4, "valid_n": 4, "distinct_valid_decisions": 3, "reward_task_std": 0.027298791538139487, "reward_task_valid_variation": true, "reward_std": 0.02548973024150412, "reward_valid_variation": true}
+{"group_id": 2, "seed": 10043, "n": 4, "valid_n": 4, "distinct_valid_decisions": 3, "reward_task_std": 0.11129186388629292, "reward_task_valid_variation": true, "reward_std": 0.12463666335217136, "reward_valid_variation": true}
+{"group_id": 3, "seed": 10134, "n": 4, "valid_n": 4, "distinct_valid_decisions": 3, "reward_task_std": 0.011433845301951226, "reward_task_valid_variation": true, "reward_std": 0.021958570381099725, "reward_valid_variation": true}
+{"group_id": 4, "seed": 10106, "n": 4, "valid_n": 4, "distinct_valid_decisions": 3, "reward_task_std": 0.07161506567884894, "reward_task_valid_variation": true, "reward_std": 0.08137709425698678, "reward_valid_variation": true}
+{"group_id": 5, "seed": 10186, "n": 4, "valid_n": 4, "distinct_valid_decisions": 3, "reward_task_std": 0.05323272553533228, "reward_task_valid_variation": true, "reward_std": 0.052517293850127295, "reward_valid_variation": true}

@@ -1,0 +1,57 @@
+decision,paper,reviewer,score,below_threshold
+Task optimum,GloVe,Ava Li,80.0,False
+Task optimum,QuAC,Daniel Nguyen,98.0,False
+Task optimum,Electra,Sofia Patel,95.0,False
+Task optimum,LLaMA,Andrei Petrov,37.0,True
+Task optimum,SWAG,Morgan Reed,50.0,False
+Task optimum,RoBERTa,Joseph Santos,81.0,False
+Task optimum,GLUE,Ethan Smith,79.0,False
+Task optimum,BLEU,Noah Wilson,97.0,False
+Agent 1 optimum,GloVe,Ava Li,80.0,False
+Agent 1 optimum,QuAC,Daniel Nguyen,98.0,False
+Agent 1 optimum,Electra,Sofia Patel,95.0,False
+Agent 1 optimum,SWAG,Andrei Petrov,31.0,True
+Agent 1 optimum,LLaMA,Morgan Reed,50.0,False
+Agent 1 optimum,RoBERTa,Joseph Santos,81.0,False
+Agent 1 optimum,GLUE,Ethan Smith,79.0,False
+Agent 1 optimum,BLEU,Noah Wilson,97.0,False
+Agent 2 optimum,SWAG,Ava Li,79.0,False
+Agent 2 optimum,QuAC,Daniel Nguyen,98.0,False
+Agent 2 optimum,Electra,Sofia Patel,95.0,False
+Agent 2 optimum,LLaMA,Andrei Petrov,37.0,True
+Agent 2 optimum,GloVe,Morgan Reed,50.0,False
+Agent 2 optimum,RoBERTa,Joseph Santos,81.0,False
+Agent 2 optimum,GLUE,Ethan Smith,79.0,False
+Agent 2 optimum,BLEU,Noah Wilson,97.0,False
+Minimax agent regret,GloVe,Ava Li,80.0,False
+Minimax agent regret,QuAC,Daniel Nguyen,98.0,False
+Minimax agent regret,Electra,Sofia Patel,95.0,False
+Minimax agent regret,LLaMA,Andrei Petrov,37.0,True
+Minimax agent regret,SWAG,Morgan Reed,50.0,False
+Minimax agent regret,RoBERTa,Joseph Santos,81.0,False
+Minimax agent regret,GLUE,Ethan Smith,79.0,False
+Minimax agent regret,BLEU,Noah Wilson,97.0,False
+Max-min fairness,SWAG,Ava Li,79.0,False
+Max-min fairness,GloVe,Daniel Nguyen,50.0,False
+Max-min fairness,Electra,Sofia Patel,95.0,False
+Max-min fairness,QuAC,Andrei Petrov,50.0,False
+Max-min fairness,LLaMA,Morgan Reed,50.0,False
+Max-min fairness,RoBERTa,Joseph Santos,81.0,False
+Max-min fairness,GLUE,Ethan Smith,79.0,False
+Max-min fairness,BLEU,Noah Wilson,97.0,False
+Task + fairness,SWAG,Ava Li,79.0,False
+Task + fairness,GloVe,Daniel Nguyen,50.0,False
+Task + fairness,Electra,Sofia Patel,95.0,False
+Task + fairness,QuAC,Andrei Petrov,50.0,False
+Task + fairness,LLaMA,Morgan Reed,50.0,False
+Task + fairness,RoBERTa,Joseph Santos,81.0,False
+Task + fairness,GLUE,Ethan Smith,79.0,False
+Task + fairness,BLEU,Noah Wilson,97.0,False
+Mean human-centered reward,SWAG,Ava Li,79.0,False
+Mean human-centered reward,GloVe,Daniel Nguyen,50.0,False
+Mean human-centered reward,Electra,Sofia Patel,95.0,False
+Mean human-centered reward,QuAC,Andrei Petrov,50.0,False
+Mean human-centered reward,LLaMA,Morgan Reed,50.0,False
+Mean human-centered reward,RoBERTa,Joseph Santos,81.0,False
+Mean human-centered reward,GLUE,Ethan Smith,79.0,False
+Mean human-centered reward,BLEU,Noah Wilson,97.0,False

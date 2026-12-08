@@ -1,0 +1,3 @@
+seed,message_budget,agreement,status,actions,messages,invalid_actions,generated_tokens,assignment,Q,F,U1,U2,raw_score,worst_score,below_threshold,episode_Q,episode_F,reward,private_solver_A1,private_solver_A2,pooled_oracle,condition,split
+75,1,True,agreement,3,1,0,147,"[2, 1, 4, 3]",0.531986531986532,0.01,0.531986531986532,0.531986531986532,158.0,1.0,2,0.531986531986532,0.01,0.531986531986532,0.7845117845117845,0.7878787878787878,1.0,communication,demo
+75,0,True,agreement,2,0,0,19,"[1, 4, 2, 3]",0.5723905723905723,0.1,0.5723905723905723,0.5723905723905723,170.0,10.0,1,0.5723905723905723,0.1,0.5723905723905723,0.7845117845117845,0.7878787878787878,1.0,no_free_text,demo

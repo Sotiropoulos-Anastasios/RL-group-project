@@ -1,0 +1,9 @@
+,BLEU,Electra,GloVe,GLUE,LLaMA,RoBERTa,QuAC,SWAG
+Ava Li,37.0,,,,,,90.0,79.0
+Daniel Nguyen,1.0,93.0,,,,,,44.0
+Sofia Patel,,,,,,63.0,,12.0
+Andrei Petrov,23.0,,,,37.0,,,31.0
+Morgan Reed,15.0,,,,,21.0,,
+Joseph Santos,,91.0,,,,81.0,66.0,
+Ethan Smith,,,21.0,,,,,
+Noah Wilson,97.0,,16.0,,,1.0,81.0,13.0

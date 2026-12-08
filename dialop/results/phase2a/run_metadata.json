@@ -1,0 +1,9 @@
+{
+  "seed": 42,
+  "default_max_actions": 30,
+  "git_commit_at_execution": "2011e89bfb830d9dbe1e924b8afc58cad8e8eb3f",
+  "python": "3.11.18 | packaged by Anaconda, Inc. | (main, Oct 26 2026, 18:13:29) [MSC v.1942 64 bit (AMD64)]",
+  "numpy": "1.26.4",
+  "pandas": "2.2.3",
+  "note": "Scripted validation cases; not policy performance estimates."
+}

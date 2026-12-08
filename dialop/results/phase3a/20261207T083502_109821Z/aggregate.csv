@@ -1,0 +1,3 @@
+split,condition,episodes,agreement_rate,mean_episode_Q,mean_Q_if_agreed,mean_F_if_agreed,mean_episode_F,mean_reward,mean_actions,total_invalid,total_actions,mean_generated_tokens,invalid_rate
+demo,communication,1,1.0,0.531986531986532,0.531986531986532,0.01,0.01,0.531986531986532,3.0,0,3,147.0,0.0
+demo,no_free_text,1,1.0,0.5723905723905723,0.5723905723905723,0.1,0.1,0.5723905723905723,2.0,0,2,19.0,0.0

@@ -1,0 +1,40 @@
+{
+  "citation": "",
+  "description": "",
+  "features": {
+    "receiver_decoding": {
+      "dtype": "string",
+      "_type": "Value"
+    },
+    "prompt": [
+      {
+        "role": {
+          "dtype": "string",
+          "_type": "Value"
+        },
+        "content": {
+          "dtype": "string",
+          "_type": "Value"
+        }
+      }
+    ],
+    "scenario_seed": {
+      "dtype": "int64",
+      "_type": "Value"
+    },
+    "opening_text": {
+      "dtype": "string",
+      "_type": "Value"
+    },
+    "opening_tokens": {
+      "dtype": "int64",
+      "_type": "Value"
+    },
+    "channel": {
+      "dtype": "string",
+      "_type": "Value"
+    }
+  },
+  "homepage": "",
+  "license": ""
+}

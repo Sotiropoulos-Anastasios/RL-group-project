@@ -1,0 +1,3 @@
+split,seed,partner,acceptance_policy,communication,no_free_text,communication_gain,proposal_gain
+demo,75,llm,llm,0.0,0.0,0.0,0.18855218855218853
+demo,75,solver,llm,0.0,0.0,0.0,0.21212121212121215

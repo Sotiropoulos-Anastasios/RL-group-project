@@ -1,0 +1,7 @@
+channel,final_policy,episodes,deal_rate,fallback_rate,mean_Q,mean_F,mean_U1,mean_U2,mean_reward,Q_given_deal,receiver_invalid_rate,frozen_invalid_rate,legal_receiver_action_rate,opening_reason_rate,opening_evidence_rate,reason_rate,evidence_rate,mean_gain_vs_opening
+Offers + evidence (no arguments),llm,1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0
+Offers + evidence (no arguments),rule,1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0
+Offers + evidence + arguments,llm,1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0
+Offers + evidence + arguments,rule,1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0
+Offers only (no extra message),llm,1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0
+Offers only (no extra message),rule,1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0

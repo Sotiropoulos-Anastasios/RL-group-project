@@ -1,0 +1,49 @@
+{
+  "seed": 75,
+  "control_seed": 42,
+  "alpha": 0.99,
+  "max_actions": 30,
+  "targets": {
+    "player-1": "Prioritize model and representation papers.",
+    "player-2": "Prioritize evaluation and benchmarking papers."
+  },
+  "priorities": {
+    "player-1": {
+      "BLEU": 1,
+      "Electra": 3,
+      "GloVe": 3,
+      "GLUE": 1,
+      "LLaMA": 3,
+      "RoBERTa": 3,
+      "QuAC": 1,
+      "SWAG": 1
+    },
+    "player-2": {
+      "BLEU": 3,
+      "Electra": 1,
+      "GloVe": 1,
+      "GLUE": 3,
+      "LLaMA": 1,
+      "RoBERTa": 1,
+      "QuAC": 3,
+      "SWAG": 3
+    }
+  },
+  "alpha_grid": [
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8,
+    1.0
+  ],
+  "run_multi_seed": true,
+  "sweep_start_seed": 1000,
+  "n_scenarios": 20,
+  "git_commit": "19ad045afd2e85015814a7295f9d3621917432f4",
+  "python": "3.11.18 | packaged by Anaconda, Inc. | (main, Oct 26 2026, 18:13:29) [MSC v.1942 64 bit (AMD64)]",
+  "numpy": "1.26.4",
+  "pandas": "2.2.3",
+  "normalization": "Q / optimum; P / (cap * sum(weights))",
+  "scope": "synthetic full-information oracle analysis and scripted integration"
+}

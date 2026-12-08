@@ -1,0 +1,58 @@
+{
+  "seed": 75,
+  "max_actions": 30,
+  "alpha": 0.6,
+  "beta": 0.5,
+  "threshold": 50,
+  "targets": [
+    "Prioritize model and representation papers.",
+    "Prioritize evaluation and benchmarking papers."
+  ],
+  "priorities": [
+    {
+      "BLEU": 1,
+      "Electra": 3,
+      "GloVe": 3,
+      "GLUE": 1,
+      "LLaMA": 3,
+      "RoBERTa": 3,
+      "QuAC": 1,
+      "SWAG": 1
+    },
+    {
+      "BLEU": 3,
+      "Electra": 1,
+      "GloVe": 1,
+      "GLUE": 3,
+      "LLaMA": 1,
+      "RoBERTa": 1,
+      "QuAC": 3,
+      "SWAG": 3
+    }
+  ],
+  "pair_overrides": [
+    [],
+    []
+  ],
+  "opinion_noise_std": 0.0,
+  "opinion_seed": 123,
+  "opinion_mode": "diagnostic_only",
+  "beta_grid": [
+    0.0,
+    0.1,
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "sweep_start_seed": 1000,
+  "n_scenarios": 20,
+  "run_multi_seed": true,
+  "run_regression_tests": true,
+  "git_commit": "9518e0f98e45d3d1552aa53336268b9a4b3bc375",
+  "git_status": "?? dialop_phase1b_fixes.patch\n?? notebooks/05_human_centered_rewards.ipynb\n?? notebooks/dialop_heatmaps.png\n?? results/",
+  "python": "3.11.18 | packaged by Anaconda, Inc. | (main, Oct 26 2026, 18:13:29) [MSC v.1942 64 bit (AMD64)]",
+  "numpy": "1.26.4",
+  "pandas": "2.2.3",
+  "run_id": "20261207T054149_488499Z"
+}

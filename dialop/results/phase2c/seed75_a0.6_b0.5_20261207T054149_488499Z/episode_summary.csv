@@ -1,0 +1,3 @@
+,seed,max_actions,agreement,terminated,truncated,failed,num_actions,num_valid_actions,num_invalid_actions,num_messages,num_proposals,num_rejections,num_acceptances,assignment_score,task_reward,Q,F,worst_score,below_threshold,U1,U2,R_task_fair,R1,R2,return_U1,return_U2
+scripted,75,30,True,True,False,False,2,2,0,0,1,0,1,581.0,0.9416531604538088,0.9416531604538088,0.5,50.0,0.0,0.8015362641815236,0.8232862641815235,0.7208265802269044,0.6507681320907618,0.6616431320907618,0.8015362641815236,0.8232862641815235
+no_agreement,75,1,False,False,True,False,1,1,0,0,1,0,0,,0.0,,,,,,,0.0,0.0,0.0,0.0,0.0

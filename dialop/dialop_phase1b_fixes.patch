@@ -1,0 +1,428 @@
+diff --git a/dialop/envs/base_env.py b/dialop/envs/base_env.py
+index 4131cf7..cf020c0 100644
+--- a/dialop/envs/base_env.py
++++ b/dialop/envs/base_env.py
+@@ -18,11 +18,11 @@ class DialogueEnv:
+         if has_recipient:
+             m = re.match(
+                 r"(?P<vroom>0|1|all): \[(?P<mtype>\w+)\](?P<msg>.*)",
+-                message.strip())
++                message.strip(), flags=re.DOTALL)
+         else:
+             m = re.match(
+                 r"\[(?P<mtype>\w+)\](?P<msg>.*)",
+-                message.strip())
++                message.strip(), flags=re.DOTALL)
+         if m is None:
+             raise GameError(f"Invalid message: {message}."
+                             "Messages must be formatted with a type like '[message]"
+diff --git a/dialop/envs/optimization.py b/dialop/envs/optimization.py
+index 0498468..4737f0e 100644
+--- a/dialop/envs/optimization.py
++++ b/dialop/envs/optimization.py
+@@ -29,10 +29,13 @@ class OptimizationEnv(DialogueEnv):
+                 "done": False}
+ 
+     def step(self, message):
++        if self.game.terminated:
++            raise GameError("Episode has ended. Reset first.")
+         done = False
+         reward = 0
+-        info = {"num_msgs": self.num_msgs}
+-        player = self.players[self.game.turn_player]
++        info = {"num_msgs": self.num_msgs, "invalid_action": False}
++        actor = self.game.turn_player
++        player = self.players[actor]
+         try:
+             m = self._parse_message(
+                     message,
+@@ -42,8 +45,9 @@ class OptimizationEnv(DialogueEnv):
+                     )
+             type_ = m["mtype"]
+             content = m["msg"]
++            if type_ in ("accept", "reject") and content:
++                raise GameError("Accept/reject cannot contain extra text.")
+             if type_ == "message":
+-                self.num_msgs += 1
+                 if player == "player-1":
+                     obss = [message, f"\nPartner:{message}"]
+                 else:
+@@ -54,23 +58,30 @@ class OptimizationEnv(DialogueEnv):
+                         "type": "utterance",
+                 })
+             elif type_ == "propose":
+-                self.num_msgs += 1
+                 obss = self._propose(content)
+             elif type_ == "accept" or type_ == "reject":
+-                self.num_msgs += 1
+                 done, game_infos = self._proposal_response(
+                     type_ == "accept",
+                     self.game.turn_player)
+                 info.update({
+                     "score": self.game.proposal_reward,
+-                    "score_norm": self.game.proposal_reward / self.game.best_assignment_reward,
++                    "score_norm": (
++                        self.game.proposal_reward / self.game.best_assignment_reward
++                        if self.game.best_assignment_reward > 0 else 0.0
++                    ),
+                 })
++                if type_ == "accept" and done:
++                    reward = float(info["score_norm"])
+                 obss = ["", ""]
+-                obss[self.game.turn_player] = f" [{type_}]"
+-                obss[1 - self.game.turn_player] = f"\nPartner: [{type_}]"
++                obss[actor] = f" [{type_}]"
++                obss[1 - actor] = f"\nPartner: [{type_}]"
+             else:
+-                raise ValueError(f"Message type not found for: {message}.")
++                raise GameError(f"Message type not found for: {message}.")
++            self.num_msgs += 1
++            info["num_msgs"] = self.num_msgs
+         except GameError as e:
++            info["invalid_action"] = True
++            info["error"] = str(e)
+             obss = ["", ""]
+             obss[self.game.turn_player] = f"{message}\nError: {str(e)}"
+         except Exception as e:
+@@ -125,34 +136,30 @@ class OptimizationEnv(DialogueEnv):
+         return max(scores, key=scores.get)
+ 
+     def _parse_proposal(self, message):
+-        pattern = r"\n|<br/>"
+-        proposal_lines = re.split(pattern, message)
+-        proposal_lines = [line.strip() for line in proposal_lines]
+-        proposal_lines = [line for line in proposal_lines if line]
+-        if proposal_lines[0] != "Proposal:" or len(proposal_lines) != self.game.num_rows + 1:
++        lines = [line.strip() for line in
++                 re.split(r"\r?\n|<br\s*/?>", message) if line.strip()]
++        n = self.game.num_rows
++        if len(lines) != n + 1 or lines[0] != "Proposal:":
+             raise GameError(
+-                f"Your proposal must start with 'Proposal:' and have {self.game.num_rows} lines, one for each slot."
++                f"Start with 'Proposal:' and provide exactly {n} assignments."
+             )
+-        proposal_lines = proposal_lines[1:]
+-        workers = self.game.WORKERS[:self.game.num_rows]
++        workers = self.game.WORKERS[:n]
+         tasks = self.game.TASKS[:self.game.num_cols]
+-        parsed_proposal = []
+-        parsed_proposal_indices = []
+-        for line in proposal_lines:
+-            line = line.split(":")
+-            if len(line) < 2:
+-                raise GameError(
+-                    "Each line of your proposal must be of the form "
+-                    "Paper: Reviewer"
+-                )
+-            task, worker = line[0].strip(), line[1].strip()
+-            task = self._word_overlap_search(tasks, task)
+-            worker = self._word_overlap_search(workers, worker)
+-            task_index = tasks.index(task)
+-            worker_index = workers.index(worker)
+-            # Don't allow duplicate tasks or workers:
+-            workers.pop(worker_index)
+-            tasks.pop(task_index)
+-            parsed_proposal.append((task, worker))
+-            parsed_proposal_indices.append((task_index, worker_index))
+-        return parsed_proposal_indices
+\ No newline at end of file
++        pairs = []
++        for line in lines[1:]:
++            line = re.sub(r"^\s*(?:&emsp;\s*)?-\s*", "", line)
++            if ":" not in line:
++                raise GameError("Each line must be 'Paper: Reviewer'.")
++            task, worker = (x.strip().casefold() for x in line.rsplit(":", 1))
++            task_ids = [i for i, t in enumerate(tasks) if task in (
++                t.strip().casefold(), t.split(":", 1)[0].strip().casefold()
++            )]
++            worker_ids = [i for i, w in enumerate(workers)
++                          if worker == w.strip().casefold()]
++            if len(task_ids) != 1 or len(worker_ids) != 1:
++                raise GameError(f"Unknown or ambiguous paper/reviewer: {line}")
++            pairs.append((worker_ids[0], task_ids[0]))
++        try:
++            return self.game.table.validate_assignment(pairs)
++        except ValueError as exc:
++            raise GameError(str(exc)) from exc
+diff --git a/dialop/games/optimization.py b/dialop/games/optimization.py
+index 0de2e46..8ebccfc 100644
+--- a/dialop/games/optimization.py
++++ b/dialop/games/optimization.py
+@@ -96,10 +96,35 @@ class Table:
+         output_table = Table(values=output_values)
+         return output_table, 1 - unknown
+ 
++    def validate_assignment(self, assignment, require_full=True):
++        """Check IDs and one-to-one constraints before scoring or mutating state."""
++        if not isinstance(assignment, (list, tuple, np.ndarray)):
++            raise ValueError("Assignment must be a sequence of pairs.")
++        if len(assignment) > self.num_rows or (
++                require_full and len(assignment) != self.num_rows):
++            raise ValueError("Invalid number of assignments.")
++        pairs = []
++        used_rows, used_cols = set(), set()
++        for pair in assignment:
++            if not isinstance(pair, (list, tuple, np.ndarray)) or len(pair) != 2:
++                raise ValueError("Expected (reviewer_id, paper_id).")
++            r, c = pair
++            if any(not isinstance(x, (int, np.integer)) or
++                   isinstance(x, (bool, np.bool_)) for x in (r, c)):
++                raise ValueError("Assignment IDs must be integers.")
++            r, c = int(r), int(c)
++            if not (0 <= r < self.num_rows and 0 <= c < self.num_cols):
++                raise ValueError("Assignment ID out of range.")
++            if r in used_rows or c in used_cols:
++                raise ValueError("Duplicate reviewer or paper.")
++            used_rows.add(r)
++            used_cols.add(c)
++            pairs.append((r, c))
++        return pairs
++
+     def score(self, assignment: List[Tuple]):
+-        assert len(assignment) == self.num_rows, \
+-            f"{len(assignment)} =/= {self.num_rows}"
+-        return sum([self.values[r][c] for r, c in assignment]).item()
++        pairs = self.validate_assignment(assignment)
++        return sum(self.values[r][c] for r, c in pairs).item()
+ 
+ 
+ class OptimizationGame(DialogueGame):
+@@ -161,7 +186,9 @@ class OptimizationGame(DialogueGame):
+         self.message_history = []
+         self.turn_player = 0 if self.take_turns else None
+         self.proposal = None
++        self.proposal_cell_ids = None
+         self.is_full_proposal = False
++        self.terminated = False
+         self.proposal_reward = 0
+         self.best_assignment_reward = 0
+ 
+@@ -207,7 +234,16 @@ class OptimizationGame(DialogueGame):
+                 return obs0, obs1
+             counter += 1
+ 
++    def _check_actor(self, player):
++        if self.terminated:
++            raise ValueError("Episode has ended. Reset first.")
++        if player not in (0, 1):
++            raise ValueError("Invalid player.")
++        if self.take_turns and player != self.turn_player:
++            raise ValueError("It is not this player's turn.")
++
+     def message(self, message, metadata=None):
++        self._check_actor(message["from_player"])
+         metadata = metadata or {}
+         self.message_history.append(message)
+         self.action_log.append({
+@@ -231,23 +267,27 @@ class OptimizationGame(DialogueGame):
+         return proposal_str
+ 
+     def propose(self, proposal, from_player, proposal_ids=None, metadata=None):
++        self._check_actor(from_player)
+         metadata = metadata or {}
+         # Parse proposal
+         # Proposal format: '[{"name":"paper-0","value":"Chris Manning"},{"name":"paper-1","value":"Jason Eisner"}]'
+         if proposal_ids is not None:
+             parsed = proposal_ids
+-            self.proposal_cell_ids = proposal_ids
++            cell_ids = proposal_ids
+         else:
+-            self.proposal_cell_ids = proposal["cells"]
++            cell_ids = proposal["cells"]
+             parsed = []
+             for assignment in proposal["assignments"]:
+                 paper_id = int(assignment["name"].split("-")[1])
+                 reviewer_id = WORKERS.index(assignment["value"])
+                 parsed.append((reviewer_id, paper_id))
++        # Validate before mutating game state. Partial UI proposals remain possible.
++        parsed = self.table.validate_assignment(parsed, require_full=False)
+         # Sort alphabetically by person name:
+         parsed = sorted(parsed, key=lambda x: WORKERS[x[0]])
++        self.proposal_cell_ids = list(cell_ids)
+         self.proposal = parsed
+-        self.is_full_proposal = len(self.proposal_cell_ids) == self.num_rows
++        self.is_full_proposal = len(parsed) == self.num_rows
+         self._take_turn()
+         self.action_log.append({
+             **metadata,
+@@ -260,10 +300,15 @@ class OptimizationGame(DialogueGame):
+         return {"proposal_data": proposal}
+ 
+     def proposal_response(self, response, from_player, metadata=None):
++        self._check_actor(from_player)
++        if self.proposal is None:
++            raise ValueError("No pending proposal.")
+         metadata = metadata or {}
+         if response["accept"]:
+-            game_over = self.is_full_proposal
++            if not self.is_full_proposal:
++                raise ValueError("Cannot accept an incomplete proposal.")
+             proposal_reward = self.table.score(self.proposal)
++            game_over = True
+         else:
+             game_over = False
+             self.proposal = None
+@@ -277,6 +322,7 @@ class OptimizationGame(DialogueGame):
+             "time": time.time() - self.start_time
+         })
+         self.proposal_reward = proposal_reward
++        self.terminated = game_over
+         infos = [{
+             "your_reward": proposal_reward,
+             "best_reward": self.best_assignment_reward,
+@@ -288,6 +334,8 @@ class OptimizationGame(DialogueGame):
+             "combined_table": self.combined_tables[i] if \
+                 self.combined_tables else None,
+         } for i in range(2)]
++        if not game_over:
++            self.proposal_cell_ids = None
+         return game_over, infos
+ 
+     def get_game_info(self):
+diff --git a/tests/test_optimization_phase1b.py b/tests/test_optimization_phase1b.py
+new file mode 100644
+index 0000000..222fe52
+--- /dev/null
++++ b/tests/test_optimization_phase1b.py
+@@ -0,0 +1,141 @@
++import random
++import unittest
++import numpy as np
++from dialop.envs.optimization import OptimizationEnv
++from dialop.envs.base_env import GameError
++
++
++class OptimizationRegression(unittest.TestCase):
++    def make_env(self, seed=42):
++        random.seed(seed)
++        np.random.seed(seed)
++        env = OptimizationEnv()
++        env.reset()
++        return env
++
++    def text(self, game, pairs, sep="\n", full=False):
++        titles = game.TASKS if full else [
++            t.split(":", 1)[0] for t in game.TASKS
++        ]
++        return "[propose] " + sep.join(["Proposal:"] + [
++            f"{titles[c]}: {game.WORKERS[r]}" for r, c in pairs
++        ])
++
++    def accept(self, env, pairs, sep="\n", full=False):
++        game = env.game
++        obs, resample = env.step(self.text(game, pairs, sep, full))
++        self.assertFalse(resample)
++        self.assertFalse(obs["done"])
++        self.assertFalse(obs["info"]["invalid_action"])
++        self.assertEqual(obs["reward"], 0)
++        self.assertEqual(set(game.proposal), set(pairs))
++        obs, resample = env.step("[accept]")
++        self.assertFalse(resample)
++        self.assertTrue(obs["done"])
++        expected = sum(game.table.values[r, c] for r, c in pairs)
++        self.assertEqual(obs["info"]["score"], expected)
++        self.assertAlmostEqual(obs["reward"], expected / game.best_assignment_reward)
++        return obs
++
++    def test_optimum(self):
++        env = self.make_env()
++        obs = self.accept(env, env.game.best_assignment)
++        self.assertEqual(obs["info"]["score"], 637)
++        self.assertEqual(obs["reward"], 1.0)
++
++    def test_suboptimal(self):
++        env = self.make_env()
++        pairs = [(int(r), int(c)) for r, c in env.game.best_assignment]
++        pairs[0], pairs[1] = (pairs[0][0], pairs[1][1]), (pairs[1][0], pairs[0][1])
++        obs = self.accept(env, pairs, sep="<br/>", full=True)
++        self.assertEqual(obs["info"]["score"], 542)
++
++    def test_text_duplicate(self):
++        env = self.make_env()
++        obs, resample = env.step(self.text(env.game, [(0, 0)] * 8))
++        self.assertFalse(resample)
++        self.assertTrue(obs["info"]["invalid_action"])
++        self.assertIsNone(env.game.proposal)
++        self.assertEqual(env.game.turn_player, 0)
++
++    def test_game_duplicate_and_out_of_range(self):
++        env = self.make_env()
++        game = env.game
++        for pairs in ([(0, 0)] * 8, [(r, 0) for r in range(8)],
++                      [(0, c) for c in range(8)],
++                      [(-1, 0)] + [(r, r) for r in range(1, 8)],
++                      [(8, 0)] + [(r, r) for r in range(1, 8)],
++                      [(0.0, 0)] + [(r, r) for r in range(1, 8)]):
++            with self.subTest(pairs=pairs):
++                with self.assertRaises(ValueError):
++                    game.table.score(pairs)
++                with self.assertRaises(ValueError):
++                    game.propose(None, 0, proposal_ids=pairs)
++                self.assertIsNone(game.proposal)
++                self.assertEqual(game.turn_player, 0)
++
++    def test_partial_cannot_be_accepted(self):
++        env = self.make_env()
++        game = env.game
++        game.propose(None, 0, proposal_ids=[(0, 0)])
++        self.assertFalse(game.is_full_proposal)
++        with self.assertRaises(ValueError):
++            game.proposal_response({"accept": True}, 1)
++        self.assertFalse(game.terminated)
++
++    def test_reject_then_propose(self):
++        env = self.make_env()
++        game = env.game
++        env.step(self.text(game, game.best_assignment))
++        obs, resample = env.step("[reject]")
++        self.assertFalse(resample)
++        self.assertFalse(obs["done"])
++        self.assertEqual(obs["reward"], 0)
++        self.assertIsNone(game.proposal)
++        self.assertFalse(game.is_full_proposal)
++        self.assertEqual(game.turn_player, 1)
++        self.assertEqual(obs["turn_player"], "player-2")
++        self.accept(env, game.best_assignment)
++
++    def test_no_repeated_acceptance(self):
++        env = self.make_env()
++        self.accept(env, env.game.best_assignment)
++        with self.assertRaises(GameError):
++            env.step("[accept]")
++        with self.assertRaises(ValueError):
++            env.game.proposal_response({"accept": True}, env.game.turn_player)
++
++    def test_message_turns_and_multiline(self):
++        env = self.make_env()
++        for i in range(4):
++            before = env.game.turn_player
++            obs, resample = env.step("[message] first\nsecond")
++            self.assertFalse(resample)
++            self.assertEqual(env.game.turn_player, 1 - before)
++            self.assertEqual(obs["turn_player"], env.players[1 - before])
++            self.assertEqual(env.game.action_log[-1]["player"], before)
++            self.assertEqual(env.game.action_log[-1]["message"]["data"], "first\nsecond")
++            self.assertEqual(obs["info"]["num_msgs"], i + 1)
++
++    def test_unknown_paper_and_actions(self):
++        env = self.make_env()
++        invalid = self.text(env.game, env.game.best_assignment).replace(
++            env.game.TASKS[2].split(":")[0], "NO_SUCH_PAPER")
++        for text in (invalid, "[accept]", "[unknown] test", "[accept] extra"):
++            obs, resample = env.step(text)
++            self.assertFalse(resample)
++            self.assertTrue(obs["info"]["invalid_action"])
++            self.assertEqual(obs["reward"], 0)
++            self.assertEqual(obs["info"]["num_msgs"], 0)
++            self.assertIsNone(env.game.proposal)
++
++    def test_several_seeds(self):
++        for seed in (0, 1, 2):
++            with self.subTest(seed=seed):
++                env = self.make_env(seed)
++                obs = self.accept(env, env.game.best_assignment)
++                self.assertEqual(obs["reward"], 1.0)
++
++
++if __name__ == "__main__":
++    unittest.main()

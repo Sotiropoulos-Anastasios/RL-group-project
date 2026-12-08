@@ -1,0 +1,9 @@
+split,partner,acceptance_policy,condition,episodes,agreement_rate,execution_rate,mean_episode_Q,mean_Q_if_executed,mean_F_if_executed,mean_episode_F,mean_first_proposal_Q,mean_reward,total_invalid,total_actions,mean_message_tokens,mean_generated_tokens,mean_novel_facts,mean_efficiency,mean_claim_coverage,claims,accurate,mean_action_seconds,pooled_factual_accuracy,invalid_rate
+demo,llm,llm,communication,1,0.0,0.0,0.0,,,0.0,0.4511784511784512,0.0,0,3,35.0,51.0,2.0,0.05714285714285714,1.0,4,4,7.854310000082478,1.0,0.0
+demo,llm,llm,no_free_text,1,0.0,0.0,0.0,,,0.0,0.4511784511784512,0.0,0,2,0.0,16.0,0.0,,,0,0,2.0533679000800475,,0.0
+demo,solver,auto,communication,1,,1.0,1.0,1.0,0.36,0.36,1.0,1.0,0,3,35.0,35.0,2.0,0.05714285714285714,1.0,4,4,0.0007963998941704631,1.0,0.0
+demo,solver,auto,no_free_text,1,,1.0,0.7878787878787878,0.7878787878787878,0.36,0.36,0.7878787878787878,0.7878787878787878,0,2,0.0,0.0,0.0,,,0,0,0.0004350000526756048,,0.0
+held_out,llm,llm,communication,20,0.0,0.0,0.0,,,0.0,0.642354534616707,0.0,0,60,43.45,59.45,2.7,0.06135191197691198,1.0,93,93,5.912584299984156,1.0,0.0
+held_out,llm,llm,no_free_text,20,0.0,0.0,0.0,,,0.0,0.6847206471133435,0.0,0,40,0.0,16.0,0.0,,,0,0,1.5922224149981048,,0.0
+held_out,solver,auto,communication,20,,1.0,0.976048086040074,0.976048086040074,0.4375,0.4375,0.976048086040074,0.976048086040074,0,60,43.45,43.45,2.7,0.06135191197691198,1.0,93,93,0.0005200549843721092,1.0,0.0
+held_out,solver,auto,no_free_text,20,,1.0,0.7221452953949905,0.7221452953949905,0.098,0.098,0.7221452953949905,0.7221452953949905,0,40,0.0,0.0,0.0,,,0,0,0.0003712300269398838,,0.0

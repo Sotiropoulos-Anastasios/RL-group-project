@@ -1,0 +1,9 @@
+reviewer,Task optimum,Agent 1 optimum,Agent 2 optimum,Max mean utility,Minimax regret
+Ava Li,GloVe,GloVe,SWAG,GloVe,GloVe
+Daniel Nguyen,QuAC,QuAC,QuAC,QuAC,QuAC
+Sofia Patel,Electra,Electra,Electra,Electra,Electra
+Andrei Petrov,LLaMA,SWAG,LLaMA,LLaMA,LLaMA
+Morgan Reed,SWAG,LLaMA,GloVe,SWAG,SWAG
+Joseph Santos,RoBERTa,RoBERTa,RoBERTa,RoBERTa,RoBERTa
+Ethan Smith,GLUE,GLUE,GLUE,GLUE,GLUE
+Noah Wilson,BLEU,BLEU,BLEU,BLEU,BLEU

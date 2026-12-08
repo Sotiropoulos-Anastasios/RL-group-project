@@ -1,0 +1,5 @@
+split,partner,acceptance_policy,condition,episodes,agreement_rate,execution_rate,mean_episode_Q,mean_Q_if_executed,mean_F_if_executed,mean_episode_F,mean_first_proposal_Q,mean_reward,total_invalid,total_actions,mean_message_tokens,mean_generated_tokens,mean_novel_facts,mean_efficiency,mean_claim_coverage,claims,accurate,mean_action_seconds,pooled_factual_accuracy,invalid_rate
+demo,llm,llm,communication,1,0.0,0.0,0.0,,,0.0,0.4882154882154882,0.0,0,3,52.0,68.0,3.0,0.057692307692307696,1.0,6,6,5.649383700045291,1.0,0.0
+demo,llm,llm,no_free_text,1,0.0,0.0,0.0,,,0.0,0.4511784511784512,0.0,0,2,0.0,16.0,0.0,,,0,0,1.1117924000136554,,0.0
+demo,solver,llm,communication,1,0.0,0.0,0.0,,,0.0,1.0,0.0,0,3,52.0,55.0,3.0,0.057692307692307696,1.0,6,6,0.252393500006292,1.0,0.0
+demo,solver,llm,no_free_text,1,0.0,0.0,0.0,,,0.0,0.7878787878787878,0.0,0,2,0.0,3.0,0.0,,,0,0,0.2226950999465771,,0.0

@@ -1,0 +1,6 @@
+experiment,seed,max_actions,agreement,terminated,truncated,failed,num_actions,num_valid_actions,num_invalid_actions,num_messages,num_proposals,num_rejections,num_acceptances,assignment_score,task_reward
+oracle_agreement,42,3,True,True,False,False,3,3,0,1,1,0,1,637.0,1.0
+timeout,42,3,False,False,True,False,3,3,0,3,0,0,0,,0.0
+invalid_timeout,42,2,False,False,True,False,2,0,2,0,0,0,0,,0.0
+pending_timeout,42,1,False,False,True,False,1,1,0,0,1,0,0,,0.0
+scripted_fixed,42,30,True,True,False,False,2,2,0,0,1,0,1,413.0,0.6483516483516484
