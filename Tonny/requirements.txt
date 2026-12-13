@@ -1,0 +1,12 @@
+# Experiment A runs on CPU only (no GPU needed). Tested with these versions on Python 3.14.
+numpy>=2.0
+pandas>=2.2
+matplotlib>=3.8
+gymnasium>=1.0
+torch>=2.4
+stable-baselines3>=2.4
+sb3-contrib>=2.4
+pytest>=8
+# Notebook 05 (LLM): Kaggle installs bitsandbytes itself; locally only for the CPU quick test
+transformers>=4.45
+peft>=0.12

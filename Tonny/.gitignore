@@ -1,0 +1,11 @@
+cache/
+runs/
+runs_quick/
+__pycache__/
+runs_pdf/
+runs_pdf_quick/
+llm_runs/
+llm_runs_quick/
+kaggle_upload/
+llm_runs_v2/
+llm_runs_v2_quick/
