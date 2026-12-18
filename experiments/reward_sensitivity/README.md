@@ -1,6 +1,6 @@
 # Sensitivity to reward weights (post-presentation study)
 
-Report §4.5 (method) and §5.4 (results), Table 2, Table 6, Table 7, Figure 6.
+Report 4.5 (method) and 5.4 (results), Table 2, Table 6, Table 7, Figure 6.
 
 Following feedback from our presentation, we varied the own-utility weight λU and fairness weight λF at a fixed
 quality weight λQ = 0.4. The partner (frozen Qwen), worlds and disagreement cost (c = 1) are the same as in
