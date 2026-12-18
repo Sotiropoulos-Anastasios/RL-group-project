@@ -1,6 +1,6 @@
 # Experiment A: Negotiation-focused GRPO under partial disclosure
 
-Report §4.2 (method) and §5.1 (results), Table 3, Figures 3 and 7.
+Report 4.2 (method) and 5.1 (results), Table 3, Figures 3 and 7.
 
 Agent 1 (frozen Qwen) opens with an offer and discloses either **exact scores (P3)** or **low / medium / high
 ratings (P4)**. Agent 2 has six actions: accept the opening, or pick one of five solver counteroffers. It is trained
