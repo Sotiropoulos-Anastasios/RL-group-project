@@ -1,6 +1,6 @@
 # Experiment C: Negotiation with a fixed-belief partner
 
-Report §4.4 (method) and §5.3 (results), Figures 5 and 10.
+Report 4.4 (method) and 5.3 (results), Figures 5 and 10.
 
 Agent 1 is a deterministic rule partner that keeps its **initial beliefs** throughout. Agent 2 knows the 80 % rule
 and the disagreement cost *c*, but receives no acceptance predictions and cannot share scores. For each
