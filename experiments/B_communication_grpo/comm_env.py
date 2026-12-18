@@ -1,19 +1,3 @@
-"""Shared 4x4 negotiation world + multi-turn communication game.
-
-Part 1 (world, solver, metrics) is a faithful port of the groupmate's notebook 09
-(sections 1-2, "unchanged from 07c"): same scenario generator, same random-number
-order (so seed 75 gives the same world), same metrics and solver menu objectives.
-Globals were turned into small config dataclasses so experiments can vary them.
-
-Part 2 is new: a turn-based game where agents can SHARE single private facts,
-PROPOSE an assignment (computed by their own local solver) or ACCEPT the partner's
-offer, for several turns. Part 3 wraps it as a Gymnasium env for one learning agent
-(the other agent is a fixed "partner": a rule, a baseline or a frozen policy copy).
-
-Nothing in an agent's observation comes from the hidden matrix: only its own
-observed cells, facts it received, its own priority weights, the current offer and
-the turn counter.
-"""
 from __future__ import annotations
 
 import functools
@@ -56,7 +40,7 @@ class RewardConfig:
     fairness_metric: str = "min"   # "min" (as in notebooks) or "worst2" (mean of 2 lowest pairs)
     message_cost: float = 0.01     # paid by the sender for every SHARE
     no_deal_reward: float = 0.0    # timeout without agreement (when fallback="none")
-    disagreement_c: float = 0.0    # PDF 3.2: R_disagree = (1 - c) * R_fallback (when fallback="hybrid")
+    disagreement_c: float = 0.0    # R_disagree = (1 - c) * R_fallback (when fallback="hybrid")
 
     @property
     def task_weight(self) -> float:
@@ -64,7 +48,7 @@ class RewardConfig:
 
 
 REWARD_ARMS = {
-    "welfare": RewardConfig(),                                   # 0.4 Q + 0.3 U + 0.3 F (groupmate's arm)
+    "welfare": RewardConfig(),                                   # 0.4 Q + 0.3 U + 0.3 F (default arm)
     "task": RewardConfig(fairness_weight=0.0),                   # 0.7 Q + 0.3 U
     "selfish": RewardConfig(own_weight=1.0, fairness_weight=0.0),  # U only
 }
@@ -203,7 +187,7 @@ def n_actions(n: int) -> int:
 
 
 def obs_dim(n: int) -> int:
-    """Default game observation size (PDF options add features; use len(game.observation(i)))."""
+    """Default game observation size (pdf_features adds more; use len(game.observation(i)))."""
     return 5 * n * n + n + 2 + 3 + 2 + 4 * len(PROPOSE_OPTIONS) + 3
 
 
@@ -255,7 +239,7 @@ def accommodate_option(est, own_w, partner_w, alpha, ratio) -> dict:
 
 def acceptable_benchmark(scenario: Scenario, learner: int, rcfg: RewardConfig, ratio: float,
                          opening=None, cfg: WorldConfig = WorldConfig()) -> float:
-    """PDF 4.2 R*: best learner reward among deals the partner's rule would accept with full
+    """R*: best learner reward among deals the partner's rule would accept with full
     information (partner utility >= ratio x its best, on the true matrix), plus the opening offer."""
     partner = 1 - learner
     _, up, _ = metrics_for(scenario.scores, scenario.weights[partner], cfg.alpha)
@@ -282,11 +266,11 @@ class NegotiationGame:
     lists agents whose facts are never delivered (they still pay); `drop_messages=True`
     mutes both agents.
 
-    Options for the group's PDF setup (all off by default):
+    Options for the three-turn protocol (all off by default):
       final_decision  the last turn only allows ACCEPT / REJECT (opening -> response -> decision)
       fallback        "none": no agreement gives no_deal_reward; "hybrid": the outcome is the
                       average over hybrid combinations of both agents' latest offers, scaled
-                      by (1 - rewards.disagreement_c)  [PDF 3.2]
+                      by (1 - rewards.disagreement_c)
       accommodate     adds PROPOSE "accommodate": best own utility the partner should accept
                       (uses what was disclosed about the partner's priorities)
       partner_ratio   the partner acceptance ratio assumed by "accommodate" (public rule, 0.8)
@@ -392,7 +376,7 @@ class NegotiationGame:
         m[self.accept_action] = has_offer
         return m
 
-    # -- scripted disclosure (used by the predefined Agent 1 of the PDF; not a learner action)
+    # -- scripted disclosure (used by the predefined Agent 1; not a learner action)
     def disclose(self, agent: int, scores: bool = True, priorities: Optional[str] = None) -> None:
         """Deliver ALL of `agent`'s observed scores (free, no turn used) and optionally its
         priorities: "exact" (numbers) or "words" (which papers it values highly)."""
@@ -522,7 +506,7 @@ class NegotiationGame:
             out.update(learner_role=i, learner_return=out[f"return_{i}"], learner_facts=out[f"facts_{i}"],
                        learner_novel=out[f"novel_{i}"], learner_U=out["U1" if i == 0 else "U2"],
                        learner_oracle=oracle_reward(self.s, i, self.rewards, self.world))
-            # PDF 4.1 decision outcome of the learner, and 4.2 gap to the best acceptable deal
+            # decision outcome of the learner and gap to the best acceptable deal
             if self.outcome == "deal":
                 cat = "accept_opening" if (self.deal == self.first_offer and self.offer_by != i) else \
                       ("accepted_partner_counter" if self.offer_by != i else "counter_accepted")

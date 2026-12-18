@@ -1,4 +1,4 @@
-"""Tests for the PDF setup (receiver vs predefined Agent 1)."""
+"""Tests for the three-turn protocol (receiver vs predefined Agent 1)."""
 import numpy as np
 import pytest
 

@@ -1,23 +1,3 @@
-"""Notebook 06: GRPO for the Qwen receiver, changed to make COMMUNICATION learnable.
-
-Same game, worlds, budget and metrics as notebook 05. Four changes, all motivated by notebooks 04/05:
-
-1. Lenient format.  A reply with an illegal / extra / duplicate score is no longer worth 0: the bad scores are
-   dropped, the move is played, and a small format penalty is subtracted. (In the 05 pilot most invalid replies
-   came from bad score lists, so the model learned "never share" before it could learn when sharing helps.)
-2. Partner table in the prompt.  From what Agent 1 disclosed, the receiver's solver predicts how much of its best
-   utility Agent 1 keeps under each counteroffer (Agent 1 accepts at >= 80 %), with and without sharing, and marks
-   which of the receiver's scores Agent 1 cannot see. Reading the partner's message = inbound communication;
-   choosing scores to share = outbound communication. (The largest loss in 04 was rejected counters.)
-3. Informative worlds.  Every train world is screened by enumerating all ~500 replies; worlds where sharing is
-   needed for the best reply are sampled 3x more often, worlds where every move gives the same reward 0.3x.
-4. Sharing credit.  The game is deterministic, so every sampled reply is replayed with its scores removed; the
-   difference (what the message itself earned) is added to the training reward with weight `credit`.
-
-Evaluation reports both the strict score (group-comparable: malformed reply = 0) and the lenient score, plus
-communication metrics: scores shared, scores Agent 1 could not see, comm_gain (return minus the same move without
-its scores) and how often it shares in worlds where sharing matters.
-"""
 from __future__ import annotations
 
 import re

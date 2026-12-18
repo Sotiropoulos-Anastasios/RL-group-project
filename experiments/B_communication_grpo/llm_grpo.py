@@ -1,13 +1,3 @@
-"""Qwen receiver for the PDF setup: pretrained evaluation + a small, self-contained GRPO loop (notebook 05).
-
-Only needs torch + transformers + peft (+ bitsandbytes for 4-bit on the GPU), so it does not depend on the
-TRL version installed on Kaggle.
-
-One update (the group's "500 optimizer updates") = one optimizer step on GROUP_WORLDS worlds x GROUP_SIZE
-sampled replies (default 8 x 4 = 32 completions). Advantage = reward - mean of its group (divided by the
-group std), one gradient step per batch (so the PPO ratio is 1 and no clipping is needed), plus a KL penalty
-to the frozen base model (the LoRA adapter switched off).
-"""
 from __future__ import annotations
 
 import json

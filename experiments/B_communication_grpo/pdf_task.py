@@ -1,4 +1,4 @@
-"""The group's PDF setup in Tonny's game: one learning receiver vs a predefined Agent 1.
+"""Three-turn protocol: one learning receiver vs a predefined Agent 1.
 
 Flow (3 turns, no timeouts possible):
   T1  Agent 1 (rule) discloses information per CONDITION, then PROPOSEs an opening.
@@ -7,9 +7,9 @@ Flow (3 turns, no timeouts possible):
   T3  Agent 1 ACCEPTs the counter if its estimated utility >= 0.8 x its best estimated
       utility (its estimate includes the learner's facts), otherwise REJECTs.
   Rejection -> hybrid fallback (average over hybrids of opening and counter), and the
-  reward is scaled: R_disagree = (1 - c) * R_fallback (PDF 3.2).
+  reward is scaled: R_disagree = (1 - c) * R_fallback.
 
-Metrics (PDF 4.1/4.2 + Erfan): decision outcome shares, % gap to R* (best deal the rule
+Metrics: decision outcome shares, % gap to R* (best deal the rule
 would accept), and the unconstrained optimum over all 4! assignments (`learner_oracle`).
 """
 from __future__ import annotations
@@ -23,9 +23,9 @@ import numpy as np
 from comm_env import (NegotiationGame, RewardConfig, REWARD_ARMS, Scenario, WorldConfig,
                       match_text, run_episode)
 
-ACCEPT_RATIO = 0.8                       # group agreement (PDF example value)
-C_VALUES = (0.0, 0.25, 0.5, 0.75, 1.0)   # PDF 3.2
-CONDITIONS = {                           # PDF 3.3 (+ "0_none" as a no-disclosure ablation)
+ACCEPT_RATIO = 0.8                       # Agent 1 accepts at >= 80 % of its best estimate
+C_VALUES = (0.0, 0.25, 0.5, 0.75, 1.0)   # disagreement costs
+CONDITIONS = {                           # disclosure conditions (+ "0_none" as a no-disclosure ablation)
     "1_exact": dict(scores=True, priorities="exact"),
     "2_words": dict(scores=True, priorities="words"),
     "3_scores": dict(scores=True, priorities=None),
@@ -134,7 +134,7 @@ def all_replies(game: NegotiationGame, max_facts: int = 3) -> list:
 
 
 def replay_all_c(scenario: Scenario, condition: str, reply: Reply, c_values=C_VALUES, arm="welfare") -> dict:
-    """The receiver never sees c, so one reply can be scored for every c (PDF evaluation shortcut):
+    """The receiver never sees c, so one reply can be scored for every c:
     play once at c=0; a deal pays the same for every c, a rejection pays (1-c) x fallback - message costs."""
     r0, g = play_reply(scenario, condition, reply, 0.0, arm)
     if g is None or g.outcome == "deal":
