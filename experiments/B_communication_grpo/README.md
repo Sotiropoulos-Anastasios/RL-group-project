@@ -1,6 +1,6 @@
 # Experiment B: Communication-focused GRPO
 
-Report §4.3 (method) and §5.2 (results), Table 4, Table 5, Figures 4, 8 and 9.
+Report 4.3 (method) and 5.2 (results), Table 4, Table 5, Figures 4, 8 and 9.
 
 Under **P1** (exact scores + exact priorities), Agent 2 may share up to three of its own scores in a free-text
 reply as well as choose a move. Agent 1 updates its estimates with the shared scores before applying the 80 %
