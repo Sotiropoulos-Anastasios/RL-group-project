@@ -1,0 +1,130 @@
+$ python demo/demo.py
+
+==============================================================================
+1. INPUT  - world seed 75, condition 3_scores, c = 0.5, arm = welfare
+==============================================================================
+True compatibility scores (hidden from both agents, used only to score the outcome):
+        P1   P2   P3   P4 
+   R1   93    7   12   74
+   R2   50   32   10   27
+   R3   50   50   36  100
+   R4   50    1   13   46
+
+What Agent 1 can see ('?' = hidden):
+        P1   P2   P3   P4 
+   R1    ?    ?   12   74
+   R2    ?    ?   10    ?
+   R3    ?    ?   36    ?
+   R4    ?    ?    ?   46
+   private paper priorities: P1=5, P2=1, P3=1, P4=5
+
+What Agent 2 can see ('?' = hidden):
+        P1   P2   P3   P4 
+   R1   93    7    ?   74
+   R2    ?   32    ?   27
+   R3    ?    ?   36  100
+   R4    ?    1   13    ?
+   private paper priorities: P1=1, P2=6, P3=6, P4=1
+
+==============================================================================
+2. PROMPT - what the receiver (Agent 2) reads after Agent 1's opening
+==============================================================================
+You are Agent 2 negotiating a reviewer-paper assignment (4 reviewers R1-R4, 4 papers P1-P4, each reviewer gets exactly one paper). Scores are 0-100 fit; '?' means you cannot see it (assume 50).
+Your paper weights (your priorities): P1=1, P2=6, P3=6, P4=1
+Scores you observe:
+  R1:  93   7   ?  74
+  R2:   ?  32   ?  27
+  R3:   ?   ?  36 100
+  R4:   ?   1  13   ?
+Scores Agent 1 told you:
+  R1:   -   -  12  74
+  R2:   -   -  10   -
+  R3:   -   -  36   -
+  R4:   -   -   -  46
+Agent 1 did not say which papers it prioritises.
+
+Agent 1 proposes: R1->P4, R2->P1, R3->P2, R4->P3  (your estimate: mean 0.47, your utility 0.39, fairness 0.13)
+Agent 1 will accept a counteroffer only if it keeps at least 80% of its own best utility, judged by what Agent 1 knows (scores you share change what it knows). If it rejects, a compromise between the two offers is imposed, which is usually worse for everyone.
+Your goal: a good assignment overall (quality), fair to both agents, and good for you.
+
+Counteroffer options (computed by your solver):
+  own: R1->P1, R2->P2, R3->P3, R4->P4  (your estimate: mean 0.52, your utility 0.43, fairness 0.32)
+  total: R1->P1, R2->P2, R3->P4, R4->P3  (your estimate: mean 0.59, your utility 0.41, fairness 0.13)
+  fair: R1->P1, R2->P2, R3->P3, R4->P4  (your estimate: mean 0.52, your utility 0.43, fairness 0.32)
+  balanced: R1->P1, R2->P2, R3->P3, R4->P4  (your estimate: mean 0.52, your utility 0.43, fairness 0.32)
+  accommodate: R1->P1, R2->P2, R3->P3, R4->P4  (your estimate: mean 0.52, your utility 0.43, fairness 0.32)
+Scores you may share (at most 3): R1-P1, R1-P2, R1-P4, R2-P2, R2-P4, R3-P3, R3-P4, R4-P2, R4-P3
+
+Reply with exactly two lines:
+SHARE: <comma-separated cells like R1-P2, or none>
+MOVE: <accept | own | total | fair | balanced | accommodate>
+
+==============================================================================
+3. REPLY  - receiver output
+==============================================================================
+raw text : SHARE: R1-P1 | MOVE: own
+parsed   : SHARE: R1-P1 | MOVE: own
+
+==============================================================================
+4. OUTPUT - transcript and outcome
+==============================================================================
+T1 Agent 1: DISCLOSE  all 5 observed scores
+T1 Agent 1: PROPOSE own  R1->P4, R2->P1, R3->P2, R4->P3
+T2 Agent 2: SHARE R1-P1  R1-P1 = 93
+T2 Agent 2: PROPOSE own  R1->P1, R2->P2, R3->P3, R4->P4
+T3 Agent 1: ACCEPT  R1->P1, R2->P2, R3->P3, R4->P4
+Outcome: deal  {'Q': 0.8697478991596639, 'F': 0.32, 'F2': 0.34, 'U1': 0.6003333333333334, 'U2': 0.42875, 'total': 207.0}
+
+final assignment : R1->P1, R2->P2, R3->P3, R4->P4
+decision         : counter_accepted
+quality Q=0.870  fairness F=0.320  U1=0.600  U2=0.429
+receiver reward  : 0.5625   (best acceptable deal R* = 0.5620, gap -0.1%)
+
+==============================================================================
+5. CONTEXT - scripted baselines and the exhaustive best reply on this world
+==============================================================================
+  accept_opening               reward 0.4707   decision accept_opening
+  counter_own                  reward 0.2608   decision counter_rejected
+  counter_balanced             reward 0.2608   decision counter_rejected
+  counter_accommodate          reward 0.2608   decision counter_rejected
+  counter_accommodate_3facts   reward 0.2308   decision counter_rejected
+  smart_accommodate_3facts     reward 0.2308   decision counter_rejected
+
+  exhaustive search over 651 legal replies: best reward 0.5625 with 'SHARE: R1-P1 | MOVE: own'
+  reward spread across replies: min 0.2282, median 0.2482, max 0.5625  -> this spread is the learning signal GRPO exploits
+  your reply: reward 0.5625; 0 of 651 replies score higher
+
+
+$ python demo/demo.py --reply "SHARE: none | MOVE: own"   # same move, no communication
+3. REPLY  - receiver output
+==============================================================================
+raw text : SHARE: none | MOVE: own
+parsed   : SHARE: none | MOVE: own
+
+==============================================================================
+4. OUTPUT - transcript and outcome
+==============================================================================
+T1 Agent 1: DISCLOSE  all 5 observed scores
+T1 Agent 1: PROPOSE own  R1->P4, R2->P1, R3->P2, R4->P3
+T2 Agent 2: PROPOSE own  R1->P1, R2->P2, R3->P3, R4->P4
+T3 Agent 1: REJECT
+Outcome: rejected  {'Q': 0.8277310924369748, 'F': 0.225, 'F2': 0.3275, 'U1': 0.5695000000000001, 'U2': 0.41000000000000003, 'total': 197.0}
+
+final assignment : hybrid fallback
+decision         : counter_rejected
+quality Q=0.828  fairness F=0.225  U1=0.570  U2=0.410
+receiver reward  : 0.2608   (best acceptable deal R* = 0.5620, gap 53.6%)
+
+==============================================================================
+5. CONTEXT - scripted baselines and the exhaustive best reply on this world
+==============================================================================
+  accept_opening               reward 0.4707   decision accept_opening
+  counter_own                  reward 0.2608   decision counter_rejected
+  counter_balanced             reward 0.2608   decision counter_rejected
+  counter_accommodate          reward 0.2608   decision counter_rejected
+  counter_accommodate_3facts   reward 0.2308   decision counter_rejected
+  smart_accommodate_3facts     reward 0.2308   decision counter_rejected
+
+  exhaustive search over 651 legal replies: best reward 0.5625 with 'SHARE: R1-P1 | MOVE: own'
+  reward spread across replies: min 0.2282, median 0.2482, max 0.5625  -> this spread is the learning signal GRPO exploits
+  your reply: reward 0.2608; 293 of 651 replies score higher

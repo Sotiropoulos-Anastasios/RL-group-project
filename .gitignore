@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Secrets (DialOp reads an OpenAI key from dialop/dialop/.api_key)
+.env
+.api_key
+
+# Large training artefacts: keep them out of git (share via Kaggle / Drive instead)
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+checkpoints/
+adapters/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

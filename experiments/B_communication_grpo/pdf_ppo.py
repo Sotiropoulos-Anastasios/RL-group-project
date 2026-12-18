@@ -1,4 +1,4 @@
-"""PPO receiver for the PDF setup (used by notebook 04). In a module so runs can go in parallel processes.
+"""PPO receiver for the three-turn protocol (used by notebook 04). In a module so runs can go in parallel processes.
 
 One run = (information condition, disagreement cost c, seed). It saves to runs_pdf/<cond>_c<c>_s<seed>/:
 model.zip, learning_curve.csv, test_episodes.csv (one row per test world, normal + receiver-muted).
